@@ -1,58 +1,147 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
+<html lang="hi-Latn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SPARKCUT PRO</title>
+<title>SPARKCUT – aasaan video editor</title>
 <meta name="theme-color" content="#14110f">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SPARKCUT PRO">
-<link rel="stylesheet" href="app.css">
-</head><body>
-<header><b class="logo">SPARKCUT <i>PRO</i></b>
-<span id="pname">No project</span>
-<div class="hb"><button id="bNew">Add video</button><button id="bSave">Save</button><button id="bLoad">Restore</button></div>
-<input type="file" id="file" accept="video/*" multiple hidden><input type="file" id="srtf" accept=".srt,.vtt" hidden></header>
-<main>
-<section class="mon"><div id="empty">Open a video to start editing.<br><small>Your file stays on this device.</small></div>
-<video id="v" playsinline></video><div id="cap"></div></section>
-<section class="tools">
-<div class="row"><button id="bPlay">Play</button><span id="tc">00:00:00.000 / 00:00:00.000</span><button id="bUndo">Undo</button><button id="bRedo">Redo</button></div>
-<div id="tlw"><canvas id="tl" height="64"></canvas></div><div class="row"><label>Timeline zoom <input type="range" id="tz" min="1" max="10" value="1"></label></div>
-<h3>Cut</h3>
-<div class="row"><label>Start <input id="ts" value="00:00:00.000"></label><label>End <input id="te" value="00:00:00.000"></label>
-<button id="bIn">Start = playhead</button><button id="bOut">End = playhead</button></div>
-<div class="row"><button id="bSplit">Split at playhead</button><button id="bDel">Delete range and close gap</button><button id="bKeep">Keep only range</button></div>
-<div class="row"><button id="bLeft">Clip earlier</button><button id="bRight">Clip later</button><button id="bDup">Duplicate clip</button><button id="bRm">Remove clip</button></div><p class="note">Clip buttons act on the clip under the playhead. Add more videos with Add video; they join the end of the timeline.</p>
-<h3>Look and motion</h3>
-<div class="row"><label>Brightness <input type="range" id="fb" min="50" max="150" value="100"></label>
-<label>Contrast <input type="range" id="fc" min="50" max="150" value="100"></label>
-<label>Saturation <input type="range" id="fs" min="0" max="200" value="100"></label></div>
-<div class="row"><label>Speed <select id="sp"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>4</option></select></label>
-<label>Rotate <select id="rot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
-<label>Flip <select id="flip"><option value="n">None</option><option value="h">Horizontal</option><option value="v">Vertical</option></select></label>
-<label>Fade in (s) <input id="fi" type="number" min="0" step="0.5" value="0"></label><label>Fade out (s) <input id="fo" type="number" min="0" step="0.5" value="0"></label></div>
-<h3>Audio</h3>
-<div class="row"><label>Volume <input type="range" id="vol" min="0" max="200" value="100"></label><label>Mute <input type="checkbox" id="mute"></label></div>
-<div class="row"><button id="bMusic">Add music</button><button id="bMusicX">Remove music</button><label>Music volume <input type="range" id="mvol" min="0" max="200" value="60"></label></div><input type="file" id="mf" accept="audio/*" hidden>
-<h3>Captions (times are on the final video)</h3>
-<div class="row"><label>Start <input id="cs" value="00:00:00.000"></label><label>End <input id="ce" value="00:00:02.000"></label><label>Text <input id="ctext" placeholder="Caption text"></label>
-<button id="bCsp">Use playhead</button><button id="bCap">Add caption</button></div>
-<div class="row"><button id="bSrtIn">Import SRT/VTT</button><button id="bSrtOut">Export SRT</button><button id="bVttOut">Export VTT</button></div>
-<div id="caps"></div>
-<h3>Export</h3>
-<div class="row"><label>Format <select id="ar"><option value="9:16">9:16 Shorts / Reels / TikTok</option><option value="16:9">16:9 YouTube</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Feed</option><option value="orig">Original</option></select></label>
-<label>Resolution <select id="q"><option value="1080">1080p</option><option value="720" selected>720p</option><option value="480">480p</option></select></label>
-<label>Frame rate <select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label>
-<label>Quality <select id="qual"><option value="fast">Fast</option><option value="bal" selected>Balanced</option><option value="high">High</option></select></label>
-<label>Mode <select id="mode"><option value="precise">Precise (re-encode, exact cuts)</option><option value="fast">Fast cut (no re-encode, keyframe-aligned)</option><option value="audio">Audio only (M4A)</option></select></label></div>
-<div class="row"><label>Title on video <input id="title" placeholder="Text on video"></label><button id="bThumb">Save thumbnail (JPG)</button></div>
-<div class="row"><button id="bExp" class="go">Export</button><button id="bCancel" hidden>Cancel</button><button id="bShare" hidden>Share</button><progress id="pg" value="0" max="1" hidden></progress></div>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:560px;background:#14110f;color:#f6efe7;font:17px/1.45 system-ui,sans-serif;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:4px 0}h1 b{color:#ff7a1a}h2{font-size:19px;margin:26px 0 4px}
+p{margin:4px 0 10px;color:#b7aa9e;font-size:15px}
+button,.btn{display:block;width:100%;min-height:52px;border-radius:12px;border:2px solid #43382f;background:#221c18;color:inherit;font:600 17px system-ui,sans-serif;padding:10px;cursor:pointer;text-align:center;text-decoration:none}
+.big{background:#ff7a1a;border-color:#ff7a1a;color:#1b0e04;font-size:20px;min-height:62px}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.on{border-color:#ff7a1a;background:#4a2708}
+#box{position:relative;background:#000;margin:10px auto;border-radius:12px;overflow:hidden;width:100%;max-height:55vh}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#ov{position:absolute;top:8%;left:4%;right:4%;text-align:center;font-weight:800;text-shadow:0 0 5px #000,0 0 5px #000;pointer-events:none}
+input[type=range]{width:100%;height:40px;accent-color:#ff7a1a}
+input[type=text]{width:100%;min-height:50px;border-radius:12px;border:2px solid #43382f;background:#221c18;color:inherit;font:inherit;padding:10px}
+progress{width:100%;height:18px;accent-color:#ff7a1a;margin-top:10px}
+label.ck{display:flex;gap:10px;align-items:center;margin:10px 0}label.ck input{width:24px;height:24px}
+a.adv{display:block;text-align:center;color:#b7aa9e;margin-top:30px}
+</style></head><body>
+<h1>SPARK<b>CUT</b></h1>
+<p>Bas 3 kaam: video chuno, jo badalna hai badlo, save karo. Video aapke phone se bahar nahi jaati.</p>
+<h2>1. Video chuno</h2>
+<button class="big" id="pick">📁 Video chuno</button>
+<input type="file" id="file" accept="video/*" hidden>
+<div id="ed" hidden>
+<div id="box"><video id="v" playsinline></video><div id="ov"></div></div>
+<button id="play">▶️ Chalao</button>
+
+<h2>2. ✂️ Kaato</h2>
+<p>Neeche ki dono patti khiskao. Video upar dikhti rahegi.</p>
+<div>Yahan se shuru: <strong id="at"></strong></div><input type="range" id="a" step="0.1" min="0" aria-label="Shuru">
+<div>Yahan khatam: <strong id="bt"></strong></div><input type="range" id="b" step="0.1" min="0" aria-label="Khatam">
+<div class="row" data-k="cut"><button data-v="keep" class="on">Yeh hissa rakho</button><button data-v="del">Yeh hissa hatao</button></div>
+
+<h2>📱 Video ka size</h2>
+<div class="row" data-k="shape"><button data-v="o" class="on">Jaisa hai</button><button data-v="9:16">Reels / Shorts</button></div>
+<div class="row" data-k="shape"><button data-v="16:9">YouTube</button><button data-v="1:1">Chaukor</button></div>
+
+<h2>⏩ Raftaar</h2>
+<div class="row" data-k="speed"><button data-v="0.5">Dheere</button><button data-v="1" class="on">Normal</button><button data-v="2">Tez</button></div>
+
+<h2>🔤 Video par likho</h2>
+<input type="text" id="txt" maxlength="30" placeholder="Jaise: Mera pehla video">
+
+<h2>🎵 Awaaz</h2>
+<div class="row" data-k="sound"><button data-v="on" class="on">Awaaz chalu</button><button data-v="off">Awaaz band</button></div>
+<button id="mus">🎵 Gaana jodo</button><input type="file" id="mf" accept="audio/*" hidden>
+
+<h2>3. Save karo</h2>
+<label class="ck"><input type="checkbox" id="exact">Bilkul sahi jagah se kaato (zyada time lagega)</label>
+<p id="hint"></p>
+<button class="big" id="go">💾 Video banao</button>
+<button id="stop" hidden>Roko</button>
+<progress id="pg" max="1" value="0" hidden></progress>
+</div>
 <p id="msg" role="status"></p>
-<p class="note">Fast cut copies the video without re-encoding, so it is quick but cuts land on the nearest keyframe and effects are not applied. Precise mode applies every edit exactly.</p>
-</section></main>
-<script src="ffmpeg.js"></script>
-<script src="app.js"></script>
-</body></html>
+<a class="btn big" id="dl" hidden>⬇️ Download karo</a>
+<button id="share" hidden>📤 Share karo</button>
+<script type="text/plain" id="wk">!function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports.FFmpegWASM=t():e.FFmpegWASM=t()}(self,(()=>(()=>{"use strict";const e="https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js";var t;!function(e){e.LOAD="LOAD",e.EXEC="EXEC",e.WRITE_FILE="WRITE_FILE",e.READ_FILE="READ_FILE",e.DELETE_FILE="DELETE_FILE",e.RENAME="RENAME",e.CREATE_DIR="CREATE_DIR",e.LIST_DIR="LIST_DIR",e.DELETE_DIR="DELETE_DIR",e.ERROR="ERROR",e.DOWNLOAD="DOWNLOAD",e.PROGRESS="PROGRESS",e.LOG="LOG",e.MOUNT="MOUNT",e.UNMOUNT="UNMOUNT"}(t||(t={}));const r=new Error("unknown message type"),a=new Error("ffmpeg is not loaded, call `await ffmpeg.load()` first"),s=(new Error("called FFmpeg.terminate()"),new Error("failed to import ffmpeg-core.js"));let o;return self.onmessage=async({data:{id:n,type:E,data:c}})=>{const i=[];let p;try{if(E!==t.LOAD&&!o)throw a;switch(E){case t.LOAD:p=await(async({coreURL:r,wasmURL:a,workerURL:n})=>{const E=!o;try{r||(r=e),importScripts(r)}catch{if(r||(r=e.replace("/umd/","/esm/")),self.createFFmpegCore=(await import(r)).default,!self.createFFmpegCore)throw s}const c=r,i=a||r.replace(/.js$/g,".wasm"),p=n||r.replace(/.js$/g,".worker.js");return o=await self.createFFmpegCore({mainScriptUrlOrBlob:`${c}#${btoa(JSON.stringify({wasmURL:i,workerURL:p}))}`}),o.setLogger((e=>self.postMessage({type:t.LOG,data:e}))),o.setProgress((e=>self.postMessage({type:t.PROGRESS,data:e}))),E})(c);break;case t.EXEC:p=(({args:e,timeout:t=-1})=>{o.setTimeout(t),o.exec(...e);const r=o.ret;return o.reset(),r})(c);break;case t.WRITE_FILE:p=(({path:e,data:t})=>(o.FS.writeFile(e,t),!0))(c);break;case t.READ_FILE:p=(({path:e,encoding:t})=>o.FS.readFile(e,{encoding:t}))(c);break;case t.DELETE_FILE:p=(({path:e})=>(o.FS.unlink(e),!0))(c);break;case t.RENAME:p=(({oldPath:e,newPath:t})=>(o.FS.rename(e,t),!0))(c);break;case t.CREATE_DIR:p=(({path:e})=>(o.FS.mkdir(e),!0))(c);break;case t.LIST_DIR:p=(({path:e})=>{const t=o.FS.readdir(e),r=[];for(const a of t){const t=o.FS.stat(`${e}/${a}`),s=o.FS.isDir(t.mode);r.push({name:a,isDir:s})}return r})(c);break;case t.DELETE_DIR:p=(({path:e})=>(o.FS.rmdir(e),!0))(c);break;case t.MOUNT:p=(({fsType:e,options:t,mountPoint:r})=>{const a=e,s=o.FS.filesystems[a];return!!s&&(o.FS.mount(s,t,r),!0)})(c);break;case t.UNMOUNT:p=(({mountPoint:e})=>(o.FS.unmount(e),!0))(c);break;default:throw r}}catch(e){return void self.postMessage({id:n,type:t.ERROR,data:e.toString()})}p instanceof Uint8Array&&i.push(p.buffer),self.postMessage({id:n,type:E,data:p},i)},{}})()));
+</script>
+<script>!function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports.FFmpegWASM=t():e.FFmpegWASM=t()}(self,(()=>(()=>{"use strict";var e={m:{},d:(t,s)=>{for(var r in s)e.o(s,r)&&!e.o(t,r)&&Object.defineProperty(t,r,{enumerable:!0,get:s[r]})},u:e=>e+".ffmpeg.js"};e.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(e){if("object"==typeof window)return window}}(),e.o=(e,t)=>Object.prototype.hasOwnProperty.call(e,t),e.r=e=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},(()=>{var t;e.g.importScripts&&(t=e.g.location+"");var s=e.g.document;if(!t&&s&&(s.currentScript&&(t=s.currentScript.src),!t)){var r=s.getElementsByTagName("script");if(r.length)for(var a=r.length-1;a>-1&&!t;)t=r[a--].src}if(!t)t="./";t=t.replace(/#.*$/,"").replace(/\?.*$/,"").replace(/\/[^\/]+$/,"/"),e.p=t})(),e.b=document.baseURI||self.location.href;var t,s={};e.r(s),e.d(s,{FFmpeg:()=>i}),function(e){e.LOAD="LOAD",e.EXEC="EXEC",e.WRITE_FILE="WRITE_FILE",e.READ_FILE="READ_FILE",e.DELETE_FILE="DELETE_FILE",e.RENAME="RENAME",e.CREATE_DIR="CREATE_DIR",e.LIST_DIR="LIST_DIR",e.DELETE_DIR="DELETE_DIR",e.ERROR="ERROR",e.DOWNLOAD="DOWNLOAD",e.PROGRESS="PROGRESS",e.LOG="LOG",e.MOUNT="MOUNT",e.UNMOUNT="UNMOUNT"}(t||(t={}));const r=(()=>{let e=0;return()=>e++})(),a=(new Error("unknown message type"),new Error("ffmpeg is not loaded, call `await ffmpeg.load()` first")),o=new Error("called FFmpeg.terminate()");new Error("failed to import ffmpeg-core.js");class i{#e=null;#t={};#s={};#r=[];#a=[];loaded=!1;#o=()=>{this.#e&&(this.#e.onmessage=({data:{id:e,type:s,data:r}})=>{switch(s){case t.LOAD:this.loaded=!0,this.#t[e](r);break;case t.MOUNT:case t.UNMOUNT:case t.EXEC:case t.WRITE_FILE:case t.READ_FILE:case t.DELETE_FILE:case t.RENAME:case t.CREATE_DIR:case t.LIST_DIR:case t.DELETE_DIR:this.#t[e](r);break;case t.LOG:this.#r.forEach((e=>e(r)));break;case t.PROGRESS:this.#a.forEach((e=>e(r)));break;case t.ERROR:this.#s[e](r)}delete this.#t[e],delete this.#s[e]})};#i=({type:e,data:t},s=[],o)=>this.#e?new Promise(((a,i)=>{const n=r();this.#e&&this.#e.postMessage({id:n,type:e,data:t},s),this.#t[n]=a,this.#s[n]=i,o?.addEventListener("abort",(()=>{i(new DOMException(`Message # ${n} was aborted`,"AbortError"))}),{once:!0})})):Promise.reject(a);on(e,t){"log"===e?this.#r.push(t):"progress"===e&&this.#a.push(t)}off(e,t){"log"===e?this.#r=this.#r.filter((e=>e!==t)):"progress"===e&&(this.#a=this.#a.filter((e=>e!==t)))}load=({classWorkerURL:s,...r}={},{signal:a}={})=>(this.#e||(this.#e=s?new Worker(new URL(s,"file:///home/jeromewu/ffmpeg.wasm/packages/ffmpeg/dist/esm/classes.js"),{type:"module"}):new Worker(window.SPARK_WORKER),this.#o()),this.#i({type:t.LOAD,data:r},void 0,a));exec=(e,s=-1,{signal:r}={})=>this.#i({type:t.EXEC,data:{args:e,timeout:s}},void 0,r);terminate=()=>{const e=Object.keys(this.#s);for(const t of e)this.#s[t](o),delete this.#s[t],delete this.#t[t];this.#e&&(this.#e.terminate(),this.#e=null,this.loaded=!1)};writeFile=(e,s,{signal:r}={})=>{const a=[];return s instanceof Uint8Array&&a.push(s.buffer),this.#i({type:t.WRITE_FILE,data:{path:e,data:s}},a,r)};mount=(e,s,r)=>this.#i({type:t.MOUNT,data:{fsType:e,options:s,mountPoint:r}},[]);unmount=e=>this.#i({type:t.UNMOUNT,data:{mountPoint:e}},[]);readFile=(e,s="binary",{signal:r}={})=>this.#i({type:t.READ_FILE,data:{path:e,encoding:s}},void 0,r);deleteFile=(e,{signal:s}={})=>this.#i({type:t.DELETE_FILE,data:{path:e}},void 0,s);rename=(e,s,{signal:r}={})=>this.#i({type:t.RENAME,data:{oldPath:e,newPath:s}},void 0,r);createDir=(e,{signal:s}={})=>this.#i({type:t.CREATE_DIR,data:{path:e}},void 0,s);listDir=(e,{signal:s}={})=>this.#i({type:t.LIST_DIR,data:{path:e}},void 0,s);deleteDir=(e,{signal:s}={})=>this.#i({type:t.DELETE_DIR,data:{path:e}},void 0,s)}return s})()));
+</script>
+<script>window.SPARK_WORKER=URL.createObjectURL(new Blob([document.getElementById('wk').textContent],{type:'text/javascript'}))</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),v=$('#v'),A=$('#a'),B=$('#b');
+const o={cut:'keep',shape:'o',speed:'1',sound:'on'};
+let file=null,music=null,D=0,ff=null,logs=[],busy=false,stopped=false,total=1,out=null,playing=false;
+const mm=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+const say=t=>$('#msg').textContent=t;
+const parts=()=>(o.cut==='keep'?[[+A.value,+B.value]]:[[0,+A.value],[+B.value,D]]).filter(p=>p[1]-p[0]>.1);
+const quick=()=>o.shape==='o'&&o.speed==='1'&&o.sound==='on'&&!music&&!$('#txt').value.trim()&&!$('#exact').checked;
+function size(){let w=v.videoWidth,h=v.videoHeight;
+ if(o.shape==='9:16')return[720,1280];if(o.shape==='16:9')return[1280,720];if(o.shape==='1:1')return[720,720];
+ const k=Math.min(1,720/Math.min(w,h));return[Math.round(w*k/2)*2,Math.round(h*k/2)*2]}
+function show(){$('#at').textContent=mm(+A.value);$('#bt').textContent=mm(+B.value);
+ const[w,h]=size(),box=$('#box');box.style.aspectRatio=w+'/'+h;box.style.width='min(100%,'+(55*w/h)+'vh)';
+ $('#ov').textContent=$('#txt').value;$('#ov').style.fontSize=box.clientHeight*.06+'px';
+ v.muted=o.sound==='off';v.playbackRate=+o.speed;
+ $('#hint').textContent=quick()?'⚡ Sirf kaatna hai, to kuch second mein ban jayega. Shuru ka point 1–2 second aage-peeche ho sakta hai.':'⏳ Badlav ke saath video dobara banegi. Lambi video mein kaafi time lag sakta hai, screen chalu rakho.'}
+$('#pick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;file=f;music=null;$('#mus').textContent='🎵 Gaana jodo';$('#dl').hidden=$('#share').hidden=true;URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);say('Video khul rahi hai...')};
+v.onloadedmetadata=()=>{D=v.duration;A.max=B.max=D;A.value=0;B.value=D;$('#ed').hidden=false;say('');show()};
+v.onerror=()=>{if(file)say('Yeh video nahi khuli. MP4 video try karo.')};
+A.oninput=()=>{if(+A.value>+B.value-.5)A.value=Math.max(0,+B.value-.5);v.pause();v.currentTime=+A.value;show()};
+B.oninput=()=>{if(+B.value<+A.value+.5)B.value=Math.min(D,+A.value+.5);v.pause();v.currentTime=+B.value;show()};
+$('#play').onclick=()=>{if(!v.paused)return v.pause();if(o.cut==='keep'&&(v.currentTime<+A.value||v.currentTime>=+B.value-.1))v.currentTime=+A.value;v.play()};
+v.onplay=()=>$('#play').textContent='⏸️ Roko';v.onpause=()=>$('#play').textContent='▶️ Chalao';
+v.ontimeupdate=()=>{if(v.paused)return;const t=v.currentTime;if(o.cut==='keep'&&t>=+B.value)v.pause();else if(o.cut==='del'&&t>=+A.value&&t<+B.value)v.currentTime=+B.value};
+document.querySelectorAll('[data-k] button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.k;o[k]=b.dataset.v;document.querySelectorAll('[data-k="'+k+'"] button').forEach(x=>x.classList.toggle('on',x===b));show()});
+$('#txt').oninput=$('#exact').onchange=show;
+$('#mus').onclick=()=>{if(music){music=null;$('#mus').textContent='🎵 Gaana jodo';show()}else $('#mf').click()};
+$('#mf').onchange=e=>{music=e.target.files[0]||null;if(music)$('#mus').textContent='❌ Gaana hatao ('+music.name+')';e.target.value='';show()};
+async function engine(){if(ff)return ff;const F=new FFmpegWASM.FFmpeg();
+ F.on('log',({message})=>{logs.push(message);if(logs.length>200)logs.shift();const m=message.match(/time=(\d+):(\d+):([\d.]+)/);if(m&&busy)prog((m[1]*3600+m[2]*60+ +m[3])/total)});
+ const u='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/';say('Engine load ho raha hai (pehli baar thoda time, internet chahiye)...');await F.load({coreURL:u+'ffmpeg-core.js',wasmURL:u+'ffmpeg-core.wasm'});return ff=F}
+function prog(p){p=Math.min(.99,Math.max(0,p));$('#pg').value=p;say('Ban rahi hai... '+Math.round(p*100)+'%')}
+const run=async(F,a)=>{if(await F.exec(a)!==0)throw Error('engine')};
+const ext=(f,d)=>(f.name.match(/\.\w+$/)||[d])[0];
+async function copyCut(F,src,p){
+ const c=['-c','copy','-avoid_negative_ts','make_zero'],names=[];
+ for(let i=0;i<p.length;i++){await run(F,['-ss',p[i][0].toFixed(2),'-i',src,'-t',(p[i][1]-p[i][0]).toFixed(2),'-map','0:v:0','-map','0:a:0?',...c,'p'+i+'.mp4']);names.push('p'+i+'.mp4')}
+ if(names.length<2){await run(F,['-i',names[0],'-c','copy','-movflags','+faststart','out.mp4'])}
+ else{await F.writeFile('l.txt',names.map(n=>"file '"+n+"'").join('\n'));await run(F,['-f','concat','-safe','0','-i','l.txt','-c','copy','-movflags','+faststart','out.mp4'])}}
+async function encode(F,src,p,mus){
+ logs=[];await F.exec(['-i',src]);const has=logs.some(l=>/Stream #.*Audio/.test(l));
+ const sp=+o.speed,[w,h]=size(),keep=o.sound==='on',af='aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo';
+ const args=[];let fc='';
+ p.forEach(([s,e],i)=>{const len=(e-s).toFixed(2);args.push('-ss',s.toFixed(2),'-t',len,'-i',src);
+  fc+=`[${i}:v]setpts=(PTS-STARTPTS)/${sp},scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,fps=30,format=yuv420p[v${i}];`;
+  fc+=(has&&keep?`[${i}:a]asetpts=PTS-STARTPTS,atempo=${sp},${af}`:`anullsrc=r=44100:cl=stereo,atrim=duration=${(len/sp).toFixed(2)},${af}`)+`[a${i}];`});
+ fc+=p.map((_,i)=>`[v${i}][a${i}]`).join('')+`concat=n=${p.length}:v=1:a=1[cv][ca]`;
+ const t=$('#txt').value.trim();let vo='[cv]';
+ if(t){await F.writeFile('font.ttf',new Uint8Array(await(await fetch('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf')).arrayBuffer()));await F.writeFile('t.txt',t);
+  const fs=Math.min(Math.round(h*.06),Math.floor(w*1.5/t.length));
+  fc+=`;[cv]drawtext=fontfile=font.ttf:textfile=t.txt:expansion=none:fontsize=${fs}:fontcolor=white:borderw=3:bordercolor=black:x=(w-text_w)/2:y=h*0.08[tv]`;vo='[tv]'}
+ let ao='[ca]';
+ if(mus){args.push('-stream_loop','-1','-i',mus);
+  fc+=has&&keep?`;[${p.length}:a]${af},volume=0.5[m];[ca][m]amix=inputs=2:duration=first,volume=2[mix]`:`;[ca]anullsink;[${p.length}:a]${af}[mix]`;ao='[mix]'}
+ else if(!(has&&keep)){fc+=';[ca]anullsink';ao=null}
+ args.push('-filter_complex',fc,'-map',vo);if(ao)args.push('-map',ao,'-c:a','aac','-b:a','128k');
+ args.push('-c:v','libx264','-preset','ultrafast','-crf','25','-t',total.toFixed(2),'-movflags','+faststart','out.mp4');
+ await run(F,args)}
+$('#go').onclick=async()=>{
+ const p=parts();if(!p.length)return say('Poori video hat rahi hai. Patti thodi badlo.');
+ busy=true;stopped=false;v.pause();$('#go').hidden=true;$('#stop').hidden=$('#pg').hidden=false;$('#dl').hidden=$('#share').hidden=true;
+ total=p.reduce((s,x)=>s+x[1]-x[0],0)/+o.speed;$('#pg').value=0;say('Taiyari ho rahi hai...');let F;
+ try{F=await engine();try{await F.createDir('/in')}catch(e){}
+  const list=[new File([file],'s'+ext(file,'.mp4'))];if(music)list.push(new File([music],'m'+ext(music,'.mp3')));
+  await F.mount('WORKERFS',{files:list},'/in');
+  const src='/in/'+list[0].name,mus=music?'/in/'+list[1].name:null;
+  if(quick()){try{await copyCut(F,src,p)}catch(e){if(stopped)throw e;try{await F.deleteFile('out.mp4')}catch(x){}await encode(F,src,p,mus)}}else await encode(F,src,p,mus);
+  const data=await F.readFile('out.mp4');if(!data.length)throw Error('empty');
+  out=new File([data],'SPARKCUT_'+Date.now()+'.mp4',{type:'video/mp4'});
+  const d=$('#dl');URL.revokeObjectURL(d.href);d.href=URL.createObjectURL(out);d.download=out.name;d.hidden=false;
+  $('#share').hidden=!(navigator.canShare&&navigator.canShare({files:[out]}));
+  say('✅ Video ban gayi! ('+(out.size/1e6).toFixed(1)+' MB) Neeche Download dabao.')}
+ catch(e){say(stopped?'Rok diya.':'❌ Video nahi ban payi. Chhota hissa chuno ya doosri MP4 video try karo.')}
+ finally{busy=false;if(ff){ff.terminate();ff=null}$('#go').hidden=false;$('#stop').hidden=$('#pg').hidden=true}};
+$('#stop').onclick=()=>{stopped=true;if(ff){ff.terminate();ff=null}};
+$('#share').onclick=()=>navigator.share({files:[out]}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.scope===new URL('./',location.href).href&&x.unregister())).catch(()=>{});
+</script></body></html>
