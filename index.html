@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SPARKCUT PRO</title>
+<meta name="theme-color" content="#14110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPARKCUT PRO">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header><b class="logo">SPARKCUT <i>PRO</i></b>
+<span id="pname">No project</span>
+<div class="hb"><button id="bNew">Add video</button><button id="bSave">Save</button><button id="bLoad">Restore</button></div>
+<input type="file" id="file" accept="video/*" multiple hidden><input type="file" id="srtf" accept=".srt,.vtt" hidden></header>
+<main>
+<section class="mon"><div id="empty">Open a video to start editing.<br><small>Your file stays on this device.</small></div>
+<video id="v" playsinline></video><div id="cap"></div></section>
+<section class="tools">
+<div class="row"><button id="bPlay">Play</button><span id="tc">00:00:00.000 / 00:00:00.000</span><button id="bUndo">Undo</button><button id="bRedo">Redo</button></div>
+<div id="tlw"><canvas id="tl" height="64"></canvas></div><div class="row"><label>Timeline zoom <input type="range" id="tz" min="1" max="10" value="1"></label></div>
+<h3>Cut</h3>
+<div class="row"><label>Start <input id="ts" value="00:00:00.000"></label><label>End <input id="te" value="00:00:00.000"></label>
+<button id="bIn">Start = playhead</button><button id="bOut">End = playhead</button></div>
+<div class="row"><button id="bSplit">Split at playhead</button><button id="bDel">Delete range and close gap</button><button id="bKeep">Keep only range</button></div>
+<div class="row"><button id="bLeft">Clip earlier</button><button id="bRight">Clip later</button><button id="bDup">Duplicate clip</button><button id="bRm">Remove clip</button></div><p class="note">Clip buttons act on the clip under the playhead. Add more videos with Add video; they join the end of the timeline.</p>
+<h3>Look and motion</h3>
+<div class="row"><label>Brightness <input type="range" id="fb" min="50" max="150" value="100"></label>
+<label>Contrast <input type="range" id="fc" min="50" max="150" value="100"></label>
+<label>Saturation <input type="range" id="fs" min="0" max="200" value="100"></label></div>
+<div class="row"><label>Speed <select id="sp"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>4</option></select></label>
+<label>Rotate <select id="rot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+<label>Flip <select id="flip"><option value="n">None</option><option value="h">Horizontal</option><option value="v">Vertical</option></select></label>
+<label>Fade in (s) <input id="fi" type="number" min="0" step="0.5" value="0"></label><label>Fade out (s) <input id="fo" type="number" min="0" step="0.5" value="0"></label></div>
+<h3>Audio</h3>
+<div class="row"><label>Volume <input type="range" id="vol" min="0" max="200" value="100"></label><label>Mute <input type="checkbox" id="mute"></label></div>
+<div class="row"><button id="bMusic">Add music</button><button id="bMusicX">Remove music</button><label>Music volume <input type="range" id="mvol" min="0" max="200" value="60"></label></div><input type="file" id="mf" accept="audio/*" hidden>
+<h3>Captions (times are on the final video)</h3>
+<div class="row"><label>Start <input id="cs" value="00:00:00.000"></label><label>End <input id="ce" value="00:00:02.000"></label><label>Text <input id="ctext" placeholder="Caption text"></label>
+<button id="bCsp">Use playhead</button><button id="bCap">Add caption</button></div>
+<div class="row"><button id="bSrtIn">Import SRT/VTT</button><button id="bSrtOut">Export SRT</button><button id="bVttOut">Export VTT</button></div>
+<div id="caps"></div>
+<h3>Export</h3>
+<div class="row"><label>Format <select id="ar"><option value="9:16">9:16 Shorts / Reels / TikTok</option><option value="16:9">16:9 YouTube</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Feed</option><option value="orig">Original</option></select></label>
+<label>Resolution <select id="q"><option value="1080">1080p</option><option value="720" selected>720p</option><option value="480">480p</option></select></label>
+<label>Frame rate <select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label>
+<label>Quality <select id="qual"><option value="fast">Fast</option><option value="bal" selected>Balanced</option><option value="high">High</option></select></label>
+<label>Mode <select id="mode"><option value="precise">Precise (re-encode, exact cuts)</option><option value="fast">Fast cut (no re-encode, keyframe-aligned)</option><option value="audio">Audio only (M4A)</option></select></label></div>
+<div class="row"><label>Title on video <input id="title" placeholder="Text on video"></label><button id="bThumb">Save thumbnail (JPG)</button></div>
+<div class="row"><button id="bExp" class="go">Export</button><button id="bCancel" hidden>Cancel</button><button id="bShare" hidden>Share</button><progress id="pg" value="0" max="1" hidden></progress></div>
+<p id="msg" role="status"></p>
+<p class="note">Fast cut copies the video without re-encoding, so it is quick but cuts land on the nearest keyframe and effects are not applied. Precise mode applies every edit exactly.</p>
+</section></main>
+<script src="ffmpeg.js"></script>
+<script src="app.js"></script>
+</body></html>
