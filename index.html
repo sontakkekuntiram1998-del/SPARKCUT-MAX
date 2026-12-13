@@ -54,9 +54,6 @@ progress{width:100%;height:14px;margin-top:12px;accent-color:var(--cut)}[hidden]
 <script type="module">
 const $=id=>document.getElementById(id), v=$('v'), view=$('view');
 let file, segs=[], sel=0, history=[], rot=0, muted=false, busy=false;
-const LIB='https://cdn.jsdelivr.net/npm/mediabunny@1.25.0/+esm';
-const lib=import(LIB).catch(()=>null);
-
 function dims(vw,vh,max){
   let w=rot%180?vh:vw, h=rot%180?vw:vh; const r=+$('ratio').value;
   if(r){ if(w/h>r) w=h*r; else h=w/r; }
@@ -132,114 +129,47 @@ $('undo').onclick=()=>{if(!history.length)return;segs=history.pop();sel=0;bar();
 $('rot').onclick=()=>rot=(rot+90)%360;
 $('mute').onclick=()=>{muted=!muted;v.muted=muted;$('mute').textContent='Awaaz: '+(muted?'off':'on');};
 
-let stop=false;
-$('stop').onclick=()=>stop=true;
-const check=()=>{if(stop)throw new Error('aapne rok diya');};
-function progress(p,t0){$('prog').value=p;const left=(Date.now()-t0)/1000*(1-p)/Math.max(p,.001);
-  $('msg').textContent=`Export ${Math.floor(p*100)}%`+(p>.03?`, lagbhag ${fmt(left)} baaki`:'')+'. Screen on rakho.';}
-
-async function fastCut(M,output,vt,at){
-  const vp=new M.EncodedPacketSink(vt), start=await vt.getFirstTimestamp();
-  const ranges=[];
-  for(const [a,b] of segs){
-    const k=await vp.getKeyPacket(a+start)||await vp.getFirstPacket();
-    let n=null;
-    if(b<v.duration-.1){const x=await vp.getKeyPacket(b+start);
-      if(x)n=x.timestamp>=b+start-.001?x:await vp.getNextKeyPacket(x);}
-    const r={k,s:k.timestamp,e:n?n.timestamp:Infinity},last=ranges.at(-1);
-    if(last&&r.s<=last.e&&r.s>=last.s)last.e=Math.max(last.e,r.e);else ranges.push(r);
-  }
-  const end=await vt.computeDuration();
-  const total=ranges.reduce((n,r)=>n+Math.min(r.e,end)-r.s,0),t0=Date.now();
-  const vs=new M.EncodedVideoPacketSource(vt.codec);output.addVideoTrack(vs,{rotation:vt.rotation});
-  let as=null,ap=null;
-  if(at){as=new M.EncodedAudioPacketSource(at.codec);output.addAudioTrack(as);ap=new M.EncodedPacketSink(at);}
-  await output.start();
-  const vmeta={decoderConfig:await vt.getDecoderConfig()}, ameta=at&&{decoderConfig:await at.getDecoderConfig()};
-  const video=async()=>{let off=0,n=0;
-    for(const r of ranges){
-      for(let p=r.k;p;p=await vp.getNextPacket(p)){
-        if(p.type==='key'&&p.timestamp>=r.e)break;
-        if(p.timestamp<r.s)continue;
-        check();const t=off+p.timestamp-r.s;
-        await vs.add(p.clone({timestamp:t}),vmeta);
-        if(++n%60===0)progress(Math.min(1,t/total),t0);
-      }
-      off+=Math.min(r.e,end)-r.s;}
-    vs.close();};
-  const audio=async()=>{if(!as)return;let off=0,prev=-1;
-    for(const r of ranges){
-      for(let p=await ap.getPacket(r.s)||await ap.getFirstPacket();p&&p.timestamp<r.e;p=await ap.getNextPacket(p)){
-        check();const t=off+p.timestamp-r.s;
-        if(p.timestamp<r.s||t<=prev)continue;
-        prev=t;await as.add(p.clone({timestamp:t}),ameta);
-      }
-      off+=Math.min(r.e,end)-r.s;}
-    as.close();};
-  await Promise.all([video(),audio()]);
+let job,tone,started;
+function keepAlive(){
+  const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();
+  o.frequency.value=40;g.gain.value=.002;o.connect(g).connect(c.destination);o.start();return c;
 }
-
-async function exactCut(M,output,vt,at){
-  const sink=new M.CanvasSink(vt,{poolSize:2});
-  const c=document.createElement('canvas');[c.width,c.height]=dims(vt.displayWidth,vt.displayHeight,+$('res').value);
-  const vs=new M.CanvasSource(c,{codec:'avc',bitrate:M.QUALITY_HIGH});output.addVideoTrack(vs);
-  let as=null;
-  if(at){const codec=await M.getFirstEncodableAudioCodec(['aac','opus'],{numberOfChannels:at.numberOfChannels,sampleRate:at.sampleRate});
-    if(!codec)throw new Error('audio support nahi hai, Awaaz off karke try karo');
-    as=new M.AudioBufferSource({codec,bitrate:128000});output.addAudioTrack(as);}
-  await output.start();
-  const total=segs.reduce((n,[a,b])=>n+b-a,0),start=await vt.getFirstTimestamp(),t0=Date.now();
-  const video=async()=>{let off=0,n=0;
-    for(const [a,b] of segs){const s=a+start,e=b+start;
-      for await(const f of sink.canvases(s,e)){
-        check();const from=Math.max(f.timestamp,s),dur=Math.min(f.timestamp+f.duration,e)-from;
-        if(dur<=0)continue;
-        paint(c,f.canvas,f.canvas.width,f.canvas.height);
-        await vs.add(off+from-s,dur);
-        if(++n%30===0)progress((off+from-s)/total,t0);
-      }
-      off+=b-a;}
-    vs.close();};
-  const audio=async()=>{if(!as)return;const snd=new M.AudioBufferSink(at);
-    for(const [a,b] of segs){const s=a+start,e=b+start;
-      for await(const {buffer,timestamp} of snd.buffers(s,e)){
-        check();const sr=buffer.sampleRate,i=Math.max(0,Math.round((s-timestamp)*sr)),j=Math.min(buffer.length,Math.round((e-timestamp)*sr));
-        if(j<=i)continue;
-        const part=new AudioBuffer({length:j-i,sampleRate:sr,numberOfChannels:buffer.numberOfChannels});
-        for(let n=0;n<buffer.numberOfChannels;n++)part.copyToChannel(buffer.getChannelData(n).subarray(i,j),n);
-        await as.add(part);
-      }}
-    as.close();};
-  await Promise.all([video(),audio()]);
+function finish(text){
+  job?.terminate();job=null;tone?.close();busy=false;
+  $('msg').textContent=text;document.title='SPARKCUT PRO';
+  $('save').disabled=false;$('prog').hidden=$('stop').hidden=true;
+  if(document.hidden&&window.Notification?.permission==='granted')
+    navigator.serviceWorker.ready.then(r=>r.showNotification('SPARKCUT PRO',{body:text,icon:'icon-192.png'}));
 }
-
+$('stop').onclick=()=>finish('Export rok diya.');
 $('save').onclick=async()=>{
   const fx=$('filter').value!=='none'||$('text').value||+$('ratio').value||rot;
   const fast=$('mode').value==='fast'&&!fx;
-  let handle,writable,output;
+  tone=keepAlive();
+  let handle;
   try{
     if(window.showSaveFilePicker)handle=await showSaveFilePicker({suggestedName:'sparkcut-pro.mp4',types:[{accept:{'video/mp4':['.mp4']}}]});
     else handle=await (await navigator.storage.getDirectory()).getFileHandle('sparkcut-pro.mp4',{create:true});
-  }catch(e){$('msg').textContent='Save file nahi ban payi: '+e.message;return;}
-  busy=true;stop=false;v.pause();$('save').disabled=true;$('dl').hidden=true;$('prog').hidden=$('stop').hidden=false;$('prog').value=0;
-  let lock;
-  try{
-    lock=await navigator.wakeLock?.request('screen').catch(()=>null);
-    const M=await lib;
-    if(!M)throw new Error('pehli baar internet chahiye');
-    if(!fast&&!window.VideoEncoder)throw new Error('naya Chrome chahiye');
-    const input=new M.Input({source:new M.BlobSource(file),formats:M.ALL_FORMATS});
-    const vt=await input.getPrimaryVideoTrack(),at=muted?null:await input.getPrimaryAudioTrack();
-    writable=await handle.createWritable();
-    output=new M.Output({format:new M.Mp4OutputFormat({fastStart:false}),target:new M.StreamTarget(writable,{chunked:true})});
-    await (fast?fastCut:exactCut)(M,output,vt,at);
-    await output.finalize();
-    if(!window.showSaveFilePicker){
-      URL.revokeObjectURL($('dl').href);$('dl').href=URL.createObjectURL(await handle.getFile());
-      $('dl').download='sparkcut-pro.mp4';$('dl').hidden=false;}
-    $('msg').textContent='Video taiyaar hai.'+(fx&&$('mode').value==='fast'?' Effects lage the, isliye Exact mode use hua.':'');
-  }catch(err){await output?.cancel().catch(()=>{});await writable?.abort().catch(()=>{});$('msg').textContent='Export ruk gaya: '+err.message;}
-  lock?.release();busy=false;$('save').disabled=false;$('prog').hidden=$('stop').hidden=true;
+  }catch(e){return finish('Save file nahi ban payi: '+e.message);}
+  window.Notification?.requestPermission();
+  busy=true;v.pause();started=Date.now();
+  $('save').disabled=true;$('dl').hidden=true;$('prog').hidden=$('stop').hidden=false;$('prog').value=0;
+  $('msg').textContent='Export shuru ho raha hai...';
+  job=new Worker('worker.js',{type:'module'});
+  job.onerror=()=>finish('Export shuru nahi hua. Internet on karke dobara try karo.');
+  job.onmessage=async({data})=>{
+    if(data.error)return finish('Export ruk gaya: '+data.error);
+    if(data.done){
+      if(!window.showSaveFilePicker){
+        URL.revokeObjectURL($('dl').href);$('dl').href=URL.createObjectURL(await handle.getFile());
+        $('dl').download='sparkcut-pro.mp4';$('dl').hidden=false;}
+      return finish('Video taiyaar hai.');
+    }
+    const p=data.p,left=(Date.now()-started)/1000*(1-p)/Math.max(p,.001);
+    $('prog').value=p;document.title=Math.floor(p*100)+'% SPARKCUT';
+    $('msg').textContent=`Export ${Math.floor(p*100)}%`+(p>.03?`, lagbhag ${fmt(left)} baaki`:'');
+  };
+  job.postMessage({file,handle,fast,segs,duration:v.duration,rot,muted,ratio:+$('ratio').value,filter:$('filter').value,text:$('text').value,res:+$('res').value});
 };
 let ask;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false;});
