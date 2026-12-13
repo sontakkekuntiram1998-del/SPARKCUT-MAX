@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPARKCUT – kaato aur jodo</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:540px;padding:14px;background:#14110f;color:#f6efe7;font:17px/1.4 system-ui,sans-serif}
+h1{font-size:23px;margin:0 0 10px}h1 b{color:#ff7a1a}p{color:#b7aa9e;font-size:14px}
+button,.btn{display:block;width:100%;min-height:52px;border-radius:12px;border:2px solid #43382f;background:#221c18;color:inherit;font:600 17px system-ui,sans-serif;padding:10px;margin:8px 0;text-align:center;text-decoration:none}
+.big{background:#ff7a1a;border-color:#ff7a1a;color:#1b0e04}button:disabled{opacity:.5}
+video{width:100%;max-height:45vh;background:#000;border-radius:12px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+input[type=text]{width:100%;min-height:52px;border-radius:12px;border:2px solid #43382f;background:#221c18;color:inherit;font:inherit;text-align:center}
+li{margin:6px 0}li button{display:inline-block;width:auto;min-height:40px;margin:0 0 0 6px;padding:4px 12px}
+</style></head><body>
+<h1>SPARK<b>CUT</b></h1><p id="st">⏳ Engine load ho raha hai (32 MB)... thoda ruko.</p>
+<button class="big" id="pick">📁 Video chuno</button><input type="file" id="file" accept="video/*" hidden>
+<div id="ed">
+<video id="v" controls playsinline></video>
+<div class="row"><button id="in">⏱️ Yahan se</button><button id="outb">⏱️ Yahan tak</button></div>
+<div class="row"><label>Shuru (min:sec)<input type="text" id="a" placeholder="0:00"></label><label>Khatam (min:sec)<input type="text" id="b" placeholder="1:30"></label></div>
+<button class="big" id="add">✂️ Ye hissa kaato</button>
+</div>
+<div id="list"><h3>Kate hue tukde</h3><ol id="ol"></ol>
+<p>Jodne ke liye: aur tukde kaato, ya doosri video chunkar kaato.</p>
+<button class="big" id="go">💾 Save karo</button></div>
+<p id="msg" role="status"></p><a class="btn big" id="dl" hidden>⬇️ Download karo</a>
+<p>Fast cut: video ki quality waisi hi rehti hai. Kaatne ka point kuch second aage-peeche ho sakta hai.</p>
+<script type="text/plain" id="wk">!function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports.FFmpegWASM=t():e.FFmpegWASM=t()}(self,(()=>(()=>{"use strict";const e="https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js";var t;!function(e){e.LOAD="LOAD",e.EXEC="EXEC",e.WRITE_FILE="WRITE_FILE",e.READ_FILE="READ_FILE",e.DELETE_FILE="DELETE_FILE",e.RENAME="RENAME",e.CREATE_DIR="CREATE_DIR",e.LIST_DIR="LIST_DIR",e.DELETE_DIR="DELETE_DIR",e.ERROR="ERROR",e.DOWNLOAD="DOWNLOAD",e.PROGRESS="PROGRESS",e.LOG="LOG",e.MOUNT="MOUNT",e.UNMOUNT="UNMOUNT"}(t||(t={}));const r=new Error("unknown message type"),a=new Error("ffmpeg is not loaded, call `await ffmpeg.load()` first"),s=(new Error("called FFmpeg.terminate()"),new Error("failed to import ffmpeg-core.js"));let o;return self.onmessage=async({data:{id:n,type:E,data:c}})=>{const i=[];let p;try{if(E!==t.LOAD&&!o)throw a;switch(E){case t.LOAD:p=await(async({coreURL:r,wasmURL:a,workerURL:n})=>{const E=!o;try{r||(r=e),importScripts(r)}catch{if(r||(r=e.replace("/umd/","/esm/")),self.createFFmpegCore=(await import(r)).default,!self.createFFmpegCore)throw s}const c=r,i=a||r.replace(/.js$/g,".wasm"),p=n||r.replace(/.js$/g,".worker.js");return o=await self.createFFmpegCore({mainScriptUrlOrBlob:`${c}#${btoa(JSON.stringify({wasmURL:i,workerURL:p}))}`}),o.setLogger((e=>self.postMessage({type:t.LOG,data:e}))),o.setProgress((e=>self.postMessage({type:t.PROGRESS,data:e}))),E})(c);break;case t.EXEC:p=(({args:e,timeout:t=-1})=>{o.setTimeout(t),o.exec(...e);const r=o.ret;return o.reset(),r})(c);break;case t.WRITE_FILE:p=(({path:e,data:t})=>(o.FS.writeFile(e,t),!0))(c);break;case t.READ_FILE:p=(({path:e,encoding:t})=>o.FS.readFile(e,{encoding:t}))(c);break;case t.DELETE_FILE:p=(({path:e})=>(o.FS.unlink(e),!0))(c);break;case t.RENAME:p=(({oldPath:e,newPath:t})=>(o.FS.rename(e,t),!0))(c);break;case t.CREATE_DIR:p=(({path:e})=>(o.FS.mkdir(e),!0))(c);break;case t.LIST_DIR:p=(({path:e})=>{const t=o.FS.readdir(e),r=[];for(const a of t){const t=o.FS.stat(`${e}/${a}`),s=o.FS.isDir(t.mode);r.push({name:a,isDir:s})}return r})(c);break;case t.DELETE_DIR:p=(({path:e})=>(o.FS.rmdir(e),!0))(c);break;case t.MOUNT:p=(({fsType:e,options:t,mountPoint:r})=>{const a=e,s=o.FS.filesystems[a];return!!s&&(o.FS.mount(s,t,r),!0)})(c);break;case t.UNMOUNT:p=(({mountPoint:e})=>(o.FS.unmount(e),!0))(c);break;default:throw r}}catch(e){return void self.postMessage({id:n,type:t.ERROR,data:e.toString()})}p instanceof Uint8Array&&i.push(p.buffer),self.postMessage({id:n,type:E,data:p},i)},{}})()));
+</script>
+<script>!function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports.FFmpegWASM=t():e.FFmpegWASM=t()}(self,(()=>(()=>{"use strict";var e={m:{},d:(t,s)=>{for(var r in s)e.o(s,r)&&!e.o(t,r)&&Object.defineProperty(t,r,{enumerable:!0,get:s[r]})},u:e=>e+".ffmpeg.js"};e.g=function(){if("object"==typeof globalThis)return globalThis;try{return this||new Function("return this")()}catch(e){if("object"==typeof window)return window}}(),e.o=(e,t)=>Object.prototype.hasOwnProperty.call(e,t),e.r=e=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},(()=>{var t;e.g.importScripts&&(t=e.g.location+"");var s=e.g.document;if(!t&&s&&(s.currentScript&&(t=s.currentScript.src),!t)){var r=s.getElementsByTagName("script");if(r.length)for(var a=r.length-1;a>-1&&!t;)t=r[a--].src}if(!t)t="./";t=t.replace(/#.*$/,"").replace(/\?.*$/,"").replace(/\/[^\/]+$/,"/"),e.p=t})(),e.b=document.baseURI||self.location.href;var t,s={};e.r(s),e.d(s,{FFmpeg:()=>i}),function(e){e.LOAD="LOAD",e.EXEC="EXEC",e.WRITE_FILE="WRITE_FILE",e.READ_FILE="READ_FILE",e.DELETE_FILE="DELETE_FILE",e.RENAME="RENAME",e.CREATE_DIR="CREATE_DIR",e.LIST_DIR="LIST_DIR",e.DELETE_DIR="DELETE_DIR",e.ERROR="ERROR",e.DOWNLOAD="DOWNLOAD",e.PROGRESS="PROGRESS",e.LOG="LOG",e.MOUNT="MOUNT",e.UNMOUNT="UNMOUNT"}(t||(t={}));const r=(()=>{let e=0;return()=>e++})(),a=(new Error("unknown message type"),new Error("ffmpeg is not loaded, call `await ffmpeg.load()` first")),o=new Error("called FFmpeg.terminate()");new Error("failed to import ffmpeg-core.js");class i{#e=null;#t={};#s={};#r=[];#a=[];loaded=!1;#o=()=>{this.#e&&(this.#e.onmessage=({data:{id:e,type:s,data:r}})=>{switch(s){case t.LOAD:this.loaded=!0,this.#t[e](r);break;case t.MOUNT:case t.UNMOUNT:case t.EXEC:case t.WRITE_FILE:case t.READ_FILE:case t.DELETE_FILE:case t.RENAME:case t.CREATE_DIR:case t.LIST_DIR:case t.DELETE_DIR:this.#t[e](r);break;case t.LOG:this.#r.forEach((e=>e(r)));break;case t.PROGRESS:this.#a.forEach((e=>e(r)));break;case t.ERROR:this.#s[e](r)}delete this.#t[e],delete this.#s[e]})};#i=({type:e,data:t},s=[],o)=>this.#e?new Promise(((a,i)=>{const n=r();this.#e&&this.#e.postMessage({id:n,type:e,data:t},s),this.#t[n]=a,this.#s[n]=i,o?.addEventListener("abort",(()=>{i(new DOMException(`Message # ${n} was aborted`,"AbortError"))}),{once:!0})})):Promise.reject(a);on(e,t){"log"===e?this.#r.push(t):"progress"===e&&this.#a.push(t)}off(e,t){"log"===e?this.#r=this.#r.filter((e=>e!==t)):"progress"===e&&(this.#a=this.#a.filter((e=>e!==t)))}load=({classWorkerURL:s,...r}={},{signal:a}={})=>(this.#e||(this.#e=s?new Worker(new URL(s,"file:///home/jeromewu/ffmpeg.wasm/packages/ffmpeg/dist/esm/classes.js"),{type:"module"}):new Worker(window.SPARK_WORKER),this.#o()),this.#i({type:t.LOAD,data:r},void 0,a));exec=(e,s=-1,{signal:r}={})=>this.#i({type:t.EXEC,data:{args:e,timeout:s}},void 0,r);terminate=()=>{const e=Object.keys(this.#s);for(const t of e)this.#s[t](o),delete this.#s[t],delete this.#t[t];this.#e&&(this.#e.terminate(),this.#e=null,this.loaded=!1)};writeFile=(e,s,{signal:r}={})=>{const a=[];return s instanceof Uint8Array&&a.push(s.buffer),this.#i({type:t.WRITE_FILE,data:{path:e,data:s}},a,r)};mount=(e,s,r)=>this.#i({type:t.MOUNT,data:{fsType:e,options:s,mountPoint:r}},[]);unmount=e=>this.#i({type:t.UNMOUNT,data:{mountPoint:e}},[]);readFile=(e,s="binary",{signal:r}={})=>this.#i({type:t.READ_FILE,data:{path:e,encoding:s}},void 0,r);deleteFile=(e,{signal:s}={})=>this.#i({type:t.DELETE_FILE,data:{path:e}},void 0,s);rename=(e,s,{signal:r}={})=>this.#i({type:t.RENAME,data:{oldPath:e,newPath:s}},void 0,r);createDir=(e,{signal:s}={})=>this.#i({type:t.CREATE_DIR,data:{path:e}},void 0,s);listDir=(e,{signal:s}={})=>this.#i({type:t.LIST_DIR,data:{path:e}},void 0,s);deleteDir=(e,{signal:s}={})=>this.#i({type:t.DELETE_DIR,data:{path:e}},void 0,s)}return s})()));
+</script>
+<script>window.SPARK_WORKER=URL.createObjectURL(new Blob([document.getElementById('wk').textContent],{type:'text/javascript'}))</script>
+
+<script>
+'use strict';
+window.onerror=m=>{document.getElementById('msg').textContent='❌ Error: '+m};
+const $=s=>document.querySelector(s),v=$('#v');
+let file=null,clips=[],ff=null,loading=null,logs=[],busy=false;
+const say=t=>$('#msg').textContent=t;
+const mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const sec=x=>{const p=x.trim().split(/[:]/).map(Number);return !x.trim()||p.some(isNaN)?NaN:p.reduce((s,n)=>s*60+n,0)};
+function engine(){if(!loading)loading=(async()=>{const F=new FFmpegWASM.FFmpeg();F.on('log',({message})=>{logs.push(message);if(logs.length>200)logs.shift()});
+ const u='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/';await F.load({coreURL:u+'ffmpeg-core.js',wasmURL:u+'ffmpeg-core.wasm'});$('#st').textContent='✅ Engine taiyar hai.';return ff=F})().catch(e=>{loading=null;$('#st').textContent='❌ Engine load nahi hua: '+(e.message||e);throw e});return loading}
+engine().catch(()=>{});
+$('#pick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;file=f;URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);$('#pick').textContent='📁 Doosri video chuno';e.target.value=''};
+v.onloadedmetadata=()=>{$('#ed').hidden=false;$('#a').value='0:00';$('#b').value=mm(v.duration);say('')};
+v.onerror=()=>say('Ye video nahi khuli. MP4 video try karo.');
+$('#in').onclick=()=>$('#a').value=mm(v.currentTime);
+$('#outb').onclick=()=>$('#b').value=mm(v.currentTime);
+function list(){const ol=$('#ol');ol.textContent='';clips.forEach((c,i)=>{const li=document.createElement('li');li.textContent=mm(c.s)+' se '+mm(c.e);
+ const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(busy)return;f();list()};li.append(b)};
+ if(i)btn('⬆️',()=>clips.splice(i-1,2,clips[i],clips[i-1]));btn('❌',()=>clips.splice(i,1));ol.append(li)});
+ $('#go').textContent=clips.length>1?'🔗 Jodkar save karo':'💾 Save karo';$('#dl').hidden=true}
+$('#add').onclick=()=>{if(!file)return say('Pehle upar se video chuno.');const s=sec($('#a').value),e=Math.min(sec($('#b').value),Math.ceil(v.duration));
+ if(!(s>=0&&e>s))return say('Time sahi likho, jaise 0:10 aur 1:25.');clips.push({file,s,e,w:v.videoWidth,h:v.videoHeight});list();say('✅ Tukda kat gaya. Neeche Save karo.')};
+const run=async(F,a)=>{if(await F.exec(a)!==0)throw Error('engine')};
+async function copy(F,src){const names=[];for(let i=0;i<clips.length;i++){const c=clips[i];
+ await run(F,['-ss',String(c.s),'-i',src(c),'-t',String(c.e-c.s),'-map','0:v:0','-map','0:a:0?','-c','copy','-avoid_negative_ts','make_zero','p'+i+'.mp4']);names.push('p'+i+'.mp4')}
+ await F.writeFile('l.txt',names.map(n=>"file '"+n+"'").join('\n'));
+ await run(F,['-f','concat','-safe','0','-i','l.txt','-c','copy','-movflags','+faststart','out.mp4'])}
+async function slow(F,src){const k=Math.min(1,720/Math.min(clips[0].w,clips[0].h)),W=Math.round(clips[0].w*k/2)*2,H=Math.round(clips[0].h*k/2)*2;
+ const args=[];let fc='';const af='aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo';
+ for(let i=0;i<clips.length;i++){const c=clips[i];logs=[];await F.exec(['-i',src(c)]);const has=logs.some(l=>/Stream #.*Audio/.test(l));
+  args.push('-ss',String(c.s),'-t',String(c.e-c.s),'-i',src(c));
+  fc+=`[${i}:v]setpts=PTS-STARTPTS,scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v${i}];`;
+  fc+=(has?`[${i}:a]asetpts=PTS-STARTPTS,${af}`:`anullsrc=r=44100:cl=stereo,atrim=duration=${c.e-c.s},${af}`)+`[a${i}];`}
+ fc+=clips.map((_,i)=>`[v${i}][a${i}]`).join('')+`concat=n=${clips.length}:v=1:a=1[v][a]`;
+ await run(F,[...args,'-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','ultrafast','-crf','25','-c:a','aac','out.mp4'])}
+$('#go').onclick=async()=>{if(busy||!clips.length)return;busy=true;$('#go').disabled=true;$('#dl').hidden=true;
+ try{say('Taiyar ho raha hai...');const F=await engine();try{await F.createDir('/in')}catch(e){}
+  const files=[...new Set(clips.map(c=>c.file))];
+  await F.mount('WORKERFS',{files:files.map((f,i)=>new File([f],'s'+i+((f.name.match(/\.\w+$/)||['.mp4'])[0])))},'/in');
+  const src=c=>{const i=files.indexOf(c.file);return '/in/s'+i+((c.file.name.match(/\.\w+$/)||['.mp4'])[0])};
+  const same=clips.every(c=>c.w===clips[0].w&&c.h===clips[0].h);
+  say(same?'Ban rahi hai...':'Videos ka size alag hai, isliye jodne mein zyada time lagega...');
+  if(same){try{await copy(F,src)}catch(e){say('Is video mein fast cut nahi hua, dheere wala tarika chal raha hai...');await slow(F,src)}}else await slow(F,src);
+  const data=await F.readFile('out.mp4');if(!data.length)throw Error('empty');
+  const d=$('#dl');URL.revokeObjectURL(d.href);d.href=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));d.download='SPARKCUT_'+Date.now()+'.mp4';d.hidden=false;say('✅ Ban gayi!')}
+ catch(e){say('❌ Nahi ban payi: '+(e.message||e)+' | '+logs.slice(-2).join(' | '))}
+ finally{if(ff){ff.terminate();ff=null;loading=null}busy=false;$('#go').disabled=false;engine().catch(()=>{})}};
+</script></body></html>
